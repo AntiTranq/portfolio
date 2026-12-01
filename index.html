@@ -24,15 +24,16 @@
       --ink: #141413;
       --ink-2: #4E4E49;
       --muted: #7C7B74;
-      --border: rgba(20, 20, 19, 0.11);
+      --border: rgba(20, 20, 19, 0.10);
       --shadow-border: 0 0 0 1px rgba(20, 20, 19, 0.09);
-      --shadow-card: 0 0 0 1px rgba(20, 20, 19, 0.08), 0 8px 24px -12px rgba(20, 20, 19, 0.09);
+      --shadow-card: 0 0 0 1px rgba(20, 20, 19, 0.08), 0 10px 28px -14px rgba(20, 20, 19, 0.12);
       --accent: #D44527;
       --accent-hover: #B8371D;
       --accent-soft: rgba(212, 69, 39, 0.09);
       --radius: 10px;
       --radius-lg: 14px;
       --max-w: 1220px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-serif: 'Lora', Georgia, serif;
       --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
@@ -56,13 +57,52 @@
       line-height: 1.56;
       font-size: 16px;
       overflow-x: clip;
+      position: relative;
     }
 
     main, section, article, div { min-width: 0; }
-
     img { display: block; max-width: 100%; }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; cursor: pointer; }
+
+    /* Architectural Blueprint Grid & Subtle Paper Grain */
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 19, 0.036) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 19, 0.036) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25) 70%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25) 70%, transparent 100%);
+    }
+
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(620px circle at var(--mx, 72%) var(--my, 18%), rgba(212, 69, 39, 0.065), transparent 60%),
+        radial-gradient(540px circle at 14% 72%, rgba(20, 20, 19, 0.03), transparent 65%);
+      transition: background 0.2s ease;
+    }
+
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .site-header, main, footer {
+      position: relative;
+      z-index: 2;
+    }
 
     .container {
       width: 100%;
@@ -84,15 +124,44 @@
       color: var(--muted);
     }
 
+    /* Scroll Reveal Motion */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.72s var(--ease-out), transform 0.72s var(--ease-out);
+      will-change: opacity, transform;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+
     /* Top Header */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(247, 246, 242, 0.9);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(247, 246, 242, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
+    }
+
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      height: 2px;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
     }
 
     .header-inner {
@@ -137,10 +206,32 @@
 
     .nav-links a {
       padding: 8px 2px;
-      transition: color 0.16s ease;
+      position: relative;
+      transition: color 0.18s ease;
     }
 
-    .nav-links a:hover { color: var(--ink); }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 1.5px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.is-active {
+      color: var(--ink);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.is-active::after {
+      transform: scaleX(1);
+    }
 
     .header-actions {
       display: flex;
@@ -159,9 +250,11 @@
       font-size: 13.5px;
       font-weight: 500;
       border: 0;
-      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.22s var(--ease-out);
       white-space: nowrap;
     }
+
+    .btn:active { transform: scale(0.98); }
 
     .btn-primary {
       background: var(--ink);
@@ -170,6 +263,8 @@
 
     .btn-primary:hover {
       background: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -10px rgba(212, 69, 39, 0.55);
     }
 
     .btn-secondary {
@@ -180,6 +275,7 @@
 
     .btn-secondary:hover {
       background: var(--surface-alt);
+      transform: translateY(-1px);
     }
 
     .btn-ghost {
@@ -188,14 +284,34 @@
       padding: 0 2px;
     }
 
-    .btn-ghost:hover {
-      color: var(--ink);
-    }
+    .btn-ghost:hover { color: var(--ink); }
 
-    /* Hero */
+    /* Hero + Interactive Topology Canvas */
     .hero {
       padding: 72px 0 56px;
       border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-canvas-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #hero-topology {
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0.9;
+    }
+
+    .hero > .container {
+      position: relative;
+      z-index: 2;
     }
 
     .hero-top {
@@ -209,11 +325,15 @@
     .availability {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       font-family: var(--font-mono);
       font-size: 11.5px;
       color: var(--ink-2);
       letter-spacing: 0.03em;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-border);
     }
 
     .availability-dot {
@@ -222,6 +342,22 @@
       border-radius: 50%;
       background: var(--accent);
       flex-shrink: 0;
+      position: relative;
+    }
+
+    .availability-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      opacity: 0.55;
+      animation: pulseRing 2.2s var(--ease-out) infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.65); opacity: 0.75; }
+      75%, 100% { transform: scale(2.1); opacity: 0; }
     }
 
     .hero-grid {
@@ -240,12 +376,51 @@
       color: var(--ink);
     }
 
+    .hero-line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 4px;
+      margin-bottom: -4px;
+    }
+
+    .hero-line > span {
+      display: inline-block;
+      animation: lineRise 0.82s var(--ease-out) both;
+    }
+
+    .hero-line:nth-child(2) > span { animation-delay: 0.09s; }
+    .hero-line:nth-child(3) > span { animation-delay: 0.18s; }
+
+    @keyframes lineRise {
+      from { transform: translateY(105%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
     .hero-title em {
       font-family: var(--font-serif);
       font-style: italic;
       font-weight: 500;
       color: var(--accent);
       letter-spacing: -0.015em;
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-title em::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), rgba(212, 69, 39, 0.25));
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: underlineDraw 0.9s var(--ease-out) 0.45s forwards;
+    }
+
+    @keyframes underlineDraw {
+      to { transform: scaleX(1); }
     }
 
     .hero-aside {
@@ -253,6 +428,12 @@
       flex-direction: column;
       gap: 22px;
       padding-bottom: 6px;
+      animation: fadeLift 0.78s var(--ease-out) 0.22s both;
+    }
+
+    @keyframes fadeLift {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .hero-lead {
@@ -289,6 +470,15 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      padding: 12px 14px;
+      margin: -12px -14px;
+      border-radius: var(--radius);
+      transition: background-color 0.22s ease, transform 0.22s var(--ease-out);
+    }
+
+    .kpi-item:hover {
+      background: rgba(255, 255, 255, 0.7);
+      transform: translateY(-2px);
     }
 
     .kpi-value {
@@ -306,6 +496,51 @@
       line-height: 1.42;
       color: var(--ink-2);
       max-width: 24ch;
+    }
+
+    /* Editorial Ticker Band */
+    .ticker-band {
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.55);
+      overflow: hidden;
+      padding: 13px 0;
+      user-select: none;
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      gap: 32px;
+      animation: tickerMove 34s linear infinite;
+    }
+
+    .ticker-band:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes tickerMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .ticker-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
     }
 
     /* Section Header */
@@ -349,12 +584,13 @@
       font-family: var(--font-mono);
       font-size: 12px;
       letter-spacing: 0.02em;
-      transition: all 0.16s ease;
+      transition: all 0.2s var(--ease-out);
     }
 
     .filter-btn:hover {
       color: var(--ink);
       background: var(--surface-alt);
+      transform: translateY(-1px);
     }
 
     .filter-btn.active {
@@ -374,9 +610,10 @@
       display: grid;
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: 48px;
-      padding: 52px 0;
+      padding: 56px 0;
       border-top: 1px solid var(--border);
       align-items: start;
+      transition: opacity 0.3s ease;
     }
 
     .case-study.is-hidden {
@@ -502,16 +739,56 @@
       background: var(--surface);
       box-shadow: var(--shadow-border);
       color: var(--ink-2);
+      transition: transform 0.18s var(--ease-out), color 0.18s ease;
     }
 
-    /* Nocturnal Exhibit Frame (Sanity / Vercel inspired) */
+    .tag:hover {
+      transform: translateY(-1px);
+      color: var(--ink);
+    }
+
+    /* Nocturnal Exhibit Frame with Cursor Spotlight */
     .exhibit-dark {
       background: var(--showcase);
       color: var(--showcase-ink);
       border-radius: var(--radius-lg);
       padding: 26px;
-      border: 1px solid rgba(20, 20, 19, 0.16);
-      box-shadow: 0 18px 40px -24px rgba(14, 15, 17, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 22px 48px -24px rgba(14, 15, 17, 0.55);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+    }
+
+    .exhibit-dark::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(420px circle at var(--sx, 80%) var(--sy, 15%), rgba(212, 69, 39, 0.13), transparent 62%);
+      opacity: 0.7;
+      transition: opacity 0.3s ease;
+    }
+
+    .exhibit-dark::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+      opacity: 0.35;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 85%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 85%);
+    }
+
+    .exhibit-dark > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .exhibit-dark:hover {
+      box-shadow: 0 28px 60px -24px rgba(14, 15, 17, 0.65);
     }
 
     .exhibit-head {
@@ -556,6 +833,12 @@
       border: 1px solid var(--showcase-border);
       border-radius: var(--radius);
       padding: 14px 14px 13px;
+      transition: border-color 0.22s ease, transform 0.22s var(--ease-out);
+    }
+
+    .tg-node:hover {
+      border-color: rgba(212, 69, 39, 0.45);
+      transform: translateY(-2px);
     }
 
     .tg-node-type {
@@ -615,6 +898,30 @@
       font-family: var(--font-mono);
       font-size: 11.5px;
       color: #FF876D;
+      transition: opacity 0.2s ease;
+    }
+
+    .tg-line-path {
+      stroke-dasharray: 560;
+      stroke-dashoffset: 560;
+      transition: stroke-dashoffset 1.35s var(--ease-out);
+    }
+
+    .tg-area-path {
+      opacity: 0;
+      transition: opacity 1s ease 0.35s;
+    }
+
+    .chart-box.is-drawn .tg-line-path { stroke-dashoffset: 0; }
+    .chart-box.is-drawn .tg-area-path { opacity: 1; }
+
+    .chart-pt {
+      cursor: pointer;
+      transition: r 0.2s ease, filter 0.2s ease;
+    }
+
+    .chart-pt:hover {
+      filter: drop-shadow(0 0 8px rgba(212, 69, 39, 0.85));
     }
 
     .funnel-row {
@@ -628,6 +935,12 @@
       border: 1px solid var(--showcase-border);
       border-radius: 8px;
       padding: 10px 11px;
+      transition: border-color 0.2s ease, transform 0.2s var(--ease-out), background 0.2s ease;
+    }
+
+    .funnel-step:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
     }
 
     .funnel-step .fs-n {
@@ -649,12 +962,45 @@
       border-color: rgba(212, 69, 39, 0.4);
     }
 
-    /* Case 02 Interactive Data Explorer */
+    /* Case 02 Interactive Data Explorer + Wireframe Globe */
+    .explorer-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
     .explorer-controls {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 18px;
+    }
+
+    .mini-globe-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--showcase-muted);
+    }
+
+    .mini-globe-svg {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .globe-spin {
+      transform-origin: 18px 18px;
+      animation: globePulse 9s linear infinite;
+    }
+
+    @keyframes globePulse {
+      0%, 100% { transform: scaleX(0.58); }
+      50% { transform: scaleX(0.18); }
     }
 
     .exp-tab {
@@ -666,7 +1012,7 @@
       color: var(--showcase-muted);
       font-family: var(--font-mono);
       font-size: 11.5px;
-      transition: all 0.15s ease;
+      transition: all 0.18s var(--ease-out);
     }
 
     .exp-tab:hover {
@@ -684,25 +1030,30 @@
     .data-rows {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       margin-bottom: 18px;
     }
 
     .data-row {
       display: grid;
-      grid-template-columns: 128px 1fr 78px;
+      grid-template-columns: 132px 1fr 76px;
       gap: 12px;
       align-items: center;
       padding: 8px 10px;
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid transparent;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out);
+    }
+
+    .data-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateX(3px);
     }
 
     .data-row.is-highlight {
-      background: rgba(212, 69, 39, 0.11);
-      border-color: rgba(212, 69, 39, 0.36);
+      background: rgba(212, 69, 39, 0.12);
+      border-color: rgba(212, 69, 39, 0.38);
     }
 
     .dr-country {
@@ -733,11 +1084,11 @@
       height: 100%;
       border-radius: 999px;
       background: #D7D5CE;
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.55s var(--ease-out);
     }
 
     .data-row.is-highlight .dr-bar {
-      background: var(--accent);
+      background: linear-gradient(90deg, #D44527, #FF6D4D);
     }
 
     .dr-val {
@@ -766,9 +1117,7 @@
       line-height: 1.45;
     }
 
-    .insight-text strong {
-      color: #FFFFFF;
-    }
+    .insight-text strong { color: #FFFFFF; }
 
     .deliverable-chips {
       display: flex;
@@ -786,27 +1135,146 @@
       border: 1px solid var(--showcase-border);
     }
 
-    /* Case 03 Photography Diptych */
+    /* Case 03 Dodo Pizza Logo + DataLens Exhibit */
+    .brand-logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 105, 0, 0.11);
+      border: 1px solid rgba(255, 105, 0, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .brand-logo-badge svg {
+      height: 15px;
+      width: auto;
+      display: block;
+      fill: #FF6900;
+    }
+
+    .brand-logo-badge span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #C95200;
+    }
+
+    .dodo-funnel {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .dodo-step {
+      background: var(--showcase-surface);
+      border: 1px solid var(--showcase-border);
+      border-radius: 9px;
+      padding: 11px 10px;
+      transition: border-color 0.2s ease, transform 0.2s var(--ease-out);
+    }
+
+    .dodo-step:hover {
+      border-color: rgba(255, 105, 0, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .dodo-step.is-win {
+      background: rgba(255, 105, 0, 0.14);
+      border-color: rgba(255, 105, 0, 0.45);
+    }
+
+    .dodo-n {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 500;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+
+    .dodo-step.is-win .dodo-n { color: #FF8A3D; }
+
+    .dodo-l {
+      margin-top: 4px;
+      font-size: 10.5px;
+      color: var(--showcase-muted);
+      line-height: 1.3;
+    }
+
+    .dl-shots {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .dl-shot {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--showcase-border);
+      background: #14161A;
+      cursor: zoom-in;
+      aspect-ratio: 16 / 10;
+    }
+
+    .dl-shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: left top;
+      transition: transform 0.55s var(--ease-out);
+    }
+
+    .dl-shot:hover img { transform: scale(1.03); }
+
+    .dl-shot-label {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(14, 15, 17, 0.85);
+      color: #E7E6E0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Case 03 Photography Diptych + Lightbox trigger */
     .photo-exhibit {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    .photo-main {
+    .photo-main,
+    .photo-sub-img {
       position: relative;
       border-radius: var(--radius-lg);
       overflow: hidden;
       background: var(--surface-alt);
       box-shadow: var(--shadow-card);
-      aspect-ratio: 16 / 10;
+      cursor: zoom-in;
     }
+
+    .photo-main { aspect-ratio: 16 / 10; }
+    .photo-sub-img { aspect-ratio: 4 / 3; }
 
     .photo-main img,
     .photo-sub-img img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.65s var(--ease-out);
+    }
+
+    .photo-main:hover img,
+    .photo-sub-img:hover img {
+      transform: scale(1.04);
     }
 
     .photo-caption {
@@ -824,18 +1292,31 @@
       border-radius: 6px;
     }
 
+    .photo-zoom-hint {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      background: rgba(14, 15, 17, 0.72);
+      color: #F7F6F2;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+    }
+
+    .photo-main:hover .photo-zoom-hint,
+    .photo-sub-img:hover .photo-zoom-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     .photo-bottom-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       gap: 14px;
-    }
-
-    .photo-sub-img {
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      background: var(--surface-alt);
-      box-shadow: var(--shadow-card);
-      aspect-ratio: 4 / 3;
     }
 
     .b2c-stat-card {
@@ -878,7 +1359,7 @@
       line-height: 1.3;
     }
 
-    /* Case 04 AI & Study Exhibit */
+    /* Case 04 AI Pipeline + Animated Study Bars */
     .ai-stack {
       display: flex;
       flex-direction: column;
@@ -896,6 +1377,14 @@
       border: 1px solid var(--showcase-border);
       border-radius: 9px;
       padding: 13px 12px;
+      position: relative;
+      transition: border-color 0.35s ease, transform 0.35s var(--ease-out), background 0.35s ease;
+    }
+
+    .pipe-step.is-pulse {
+      border-color: rgba(212, 69, 39, 0.65);
+      background: rgba(212, 69, 39, 0.11);
+      transform: translateY(-2px);
     }
 
     .pipe-idx {
@@ -951,6 +1440,12 @@
       background: var(--bg);
       border-radius: 8px;
       padding: 12px;
+      transition: transform 0.22s var(--ease-out), box-shadow 0.22s ease;
+    }
+
+    .sbar-col:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-border);
     }
 
     .sbar-pct {
@@ -971,8 +1466,14 @@
 
     .sbar-fill {
       height: 100%;
+      width: 0;
       background: var(--accent);
       border-radius: 999px;
+      transition: width 1.05s var(--ease-out);
+    }
+
+    .study-card.is-drawn .sbar-fill {
+      width: var(--target-w);
     }
 
     .sbar-cap {
@@ -1016,8 +1517,16 @@
       display: grid;
       grid-template-columns: 56px minmax(0, 1fr);
       gap: 20px;
-      padding: 24px 0;
+      padding: 24px 12px;
+      margin: 0 -12px;
       border-bottom: 1px solid var(--border);
+      border-radius: 10px;
+      transition: background-color 0.2s ease, transform 0.24s var(--ease-out);
+    }
+
+    .spec-row:hover {
+      background: rgba(255, 255, 255, 0.68);
+      transform: translateX(4px);
     }
 
     .spec-num {
@@ -1056,9 +1565,17 @@
       display: grid;
       grid-template-columns: 160px minmax(0, 1.15fr) minmax(0, 1.45fr);
       gap: 24px;
-      padding: 22px 0;
+      padding: 22px 12px;
+      margin: 0 -12px;
       border-bottom: 1px solid var(--border);
       align-items: baseline;
+      border-radius: 10px;
+      transition: background-color 0.2s ease, transform 0.24s var(--ease-out);
+    }
+
+    .exp-row:hover {
+      background: rgba(255, 255, 255, 0.68);
+      transform: translateX(4px);
     }
 
     .exp-date {
@@ -1099,6 +1616,21 @@
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
       gap: 40px;
       align-items: end;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .footer-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(500px circle at var(--sx, 18%) var(--sy, 25%), rgba(212, 69, 39, 0.16), transparent 64%);
+    }
+
+    .footer-panel > * {
+      position: relative;
+      z-index: 2;
     }
 
     .footer-title {
@@ -1133,12 +1665,13 @@
       border-radius: 10px;
       background: var(--showcase-surface);
       border: 1px solid var(--showcase-border);
-      transition: border-color 0.16s ease, background 0.16s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s var(--ease-out);
     }
 
     .contact-row:hover {
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: rgba(212, 69, 39, 0.5);
       background: #1D2026;
+      transform: translateX(3px);
     }
 
     .contact-k {
@@ -1163,10 +1696,11 @@
       border: 1px solid var(--showcase-border);
       background: transparent;
       color: #D7D6D1;
+      transition: background 0.16s ease, color 0.16s ease;
     }
 
     .copy-pill:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       color: #FFFFFF;
     }
 
@@ -1180,6 +1714,69 @@
       font-size: 12px;
       color: var(--muted);
       flex-wrap: wrap;
+    }
+
+    /* Lightbox Modal for Kiiskila Photos */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(14, 15, 17, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .lightbox.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-inner {
+      max-width: 1080px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform: scale(0.96);
+      transition: transform 0.3s var(--ease-out);
+    }
+
+    .lightbox.is-open .lightbox-inner {
+      transform: scale(1);
+    }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #E7E6E0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .lightbox-close {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
     }
 
     /* Responsive */
@@ -1206,7 +1803,7 @@
       .container { padding: 0 20px; }
       .brand-sub, .nav-links { display: none; }
       .hero { padding: 36px 0 36px; }
-      .hero-top { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 20px; }
+      .hero-top { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
       .hero-title { font-size: clamp(1.9rem, 7.8vw, 2.45rem); line-height: 1.08; }
       .hero-lead { font-size: 15px; }
       .hero-cta-row .btn { padding: 0 15px; font-size: 13.5px; }
@@ -1218,9 +1815,11 @@
       .funnel-row,
       .pipeline-grid,
       .study-bars,
-      .photo-bottom-grid {
+      .photo-bottom-grid,
+      .dl-shots {
         grid-template-columns: 1fr;
       }
+      .dodo-funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .exhibit-dark { padding: 18px 16px; }
       .case-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .data-row { grid-template-columns: 98px 1fr 56px; gap: 8px; padding: 7px 8px; }
@@ -1228,15 +1827,25 @@
       .footer-panel { padding: 28px 20px; }
       .contact-row { flex-wrap: wrap; }
       .header-actions .btn-secondary { display: none; }
+      .mini-globe-wrap { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; animation: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .tg-line-path { stroke-dashoffset: 0 !important; }
+      .tg-area-path { opacity: 1 !important; }
+      .sbar-fill { width: var(--target-w) !important; }
     }
   </style>
 </head>
 <body>
+  <!-- Ambient Architectural Background Layer -->
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="ambient-glow" id="ambient-glow" aria-hidden="true"></div>
+  <div class="paper-grain" aria-hidden="true"></div>
+
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand">
@@ -1244,21 +1853,26 @@
         <span class="brand-sub">SMM &amp; Content Marketing</span>
       </a>
       <nav class="nav-links" aria-label="Разделы портфолио">
-        <a href="#cases">Кейсы</a>
-        <a href="#approach">Подход</a>
-        <a href="#experience">Опыт</a>
-        <a href="#contact">Контакты</a>
+        <a href="#cases" data-nav="cases">Кейсы</a>
+        <a href="#approach" data-nav="approach">Подход</a>
+        <a href="#experience" data-nav="experience">Опыт</a>
+        <a href="#contact" data-nav="contact">Контакты</a>
       </nav>
       <div class="header-actions">
         <a href="./Anton_Yatsenko_Portfolio_2026.pdf" class="btn btn-secondary" download>PDF-портфолио</a>
         <a href="https://t.me/antitranq" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Telegram</a>
       </div>
     </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main id="top">
-    <!-- Hero -->
+    <!-- Hero with Live Interactive Data-Topology Background -->
     <section class="hero">
+      <div class="hero-canvas-wrap" aria-hidden="true">
+        <canvas id="hero-topology"></canvas>
+      </div>
+
       <div class="container">
         <div class="hero-top">
           <span class="eyebrow">Портфолио · 2023-2026 · Санкт-Петербург</span>
@@ -1270,7 +1884,9 @@
 
         <div class="hero-grid">
           <h1 class="hero-title">
-            Контент-маркетинг и SMM с опорой на <em>данные и продукт</em>
+            <span class="hero-line"><span>Контент-маркетинг и</span></span>
+            <span class="hero-line"><span>SMM с опорой на</span></span>
+            <span class="hero-line"><span><em>данные и продукт</em></span></span>
           </h1>
 
           <div class="hero-aside">
@@ -1279,7 +1895,7 @@
             </p>
             <div class="hero-cta-row">
               <a href="https://t.me/antitranq" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Написать в Telegram</a>
-              <a href="./Anton_Yatsenko_Portfolio_2026.pdf" class="btn btn-secondary" download>Скачать PDF (6 слайдов)</a>
+              <a href="./Anton_Yatsenko_Portfolio_2026.pdf" class="btn btn-secondary" download>Скачать PDF (7 слайдов)</a>
               <button type="button" class="btn btn-ghost mono" id="copy-email-hero" data-email="yatsenko0444@gmail.com">yatsenko0444@gmail.com</button>
             </div>
           </div>
@@ -1287,38 +1903,60 @@
 
         <div class="kpi-strip" aria-label="Ключевые показатели">
           <div class="kpi-item">
-            <span class="kpi-value">~44 тыс.</span>
+            <span class="kpi-value" data-count-prefix="~" data-count-to="44" data-count-suffix=" тыс.">~44 тыс.</span>
             <span class="kpi-label">совокупная аудитория B2B-медиасетки (+15% к старту)</span>
           </div>
           <div class="kpi-item">
-            <span class="kpi-value">250+</span>
+            <span class="kpi-value" data-count-to="250" data-count-suffix="+">250+</span>
             <span class="kpi-label">уникальных публикаций, карточек и серий за цикл</span>
           </div>
           <div class="kpi-item">
-            <span class="kpi-value">106 тыс. ₽+</span>
+            <span class="kpi-value" data-count-to="106" data-count-suffix=" тыс. ₽+">106 тыс. ₽+</span>
             <span class="kpi-label">прямая монетизация с нуля (10+ интеграций)</span>
           </div>
           <div class="kpi-item">
-            <span class="kpi-value">+30% / +20%</span>
+            <span class="kpi-value" data-count-dual="30,20">+30% / +20%</span>
             <span class="kpi-label">рост ежемесячных охватов и вовлечённости в B2C</span>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- Editorial Marquee Ribbon -->
+    <div class="ticker-band" aria-hidden="true">
+      <div class="ticker-track">
+        <span class="ticker-item"><span class="ticker-dot"></span>Telegram Media Grids</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Data Storytelling (N = 2 804)</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Прямая монетизация с нуля</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>B2B LinkedIn RU / EN</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Органический рост B2C</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>AI Marketing Workflows</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Додо Пицца · Yandex DataLens + AI</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Эмпирический ресёрч СПбПУ</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Telegram Media Grids</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Data Storytelling (N = 2 804)</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Прямая монетизация с нуля</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>B2B LinkedIn RU / EN</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Органический рост B2C</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>AI Marketing Workflows</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Додо Пицца · Yandex DataLens + AI</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Эмпирический ресёрч СПбПУ</span>
+      </div>
+    </div>
+
     <!-- Case Studies -->
     <section class="section" id="cases">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
-            <span class="eyebrow">Избранные проекты · 01-04</span>
+            <span class="eyebrow">Избранные проекты · 01-05</span>
             <h2 class="section-title">Кейсы и измеримые результаты</h2>
           </div>
 
           <div class="filter-bar" role="tablist" aria-label="Фильтр кейсов по направлению">
-            <button type="button" class="filter-btn active" data-filter="all">Все кейсы (04)</button>
+            <button type="button" class="filter-btn active" data-filter="all">Все кейсы (05)</button>
             <button type="button" class="filter-btn" data-filter="b2b">B2B &amp; Telegram</button>
-            <button type="button" class="filter-btn" data-filter="data">Data &amp; LinkedIn</button>
+            <button type="button" class="filter-btn" data-filter="data">Data &amp; BI</button>
             <button type="button" class="filter-btn" data-filter="b2c">B2C</button>
             <button type="button" class="filter-btn" data-filter="ai">AI &amp; Research</button>
           </div>
@@ -1326,7 +1964,7 @@
 
         <div class="case-list">
           <!-- CASE 01 -->
-          <article class="case-study" data-cats="b2b">
+          <article class="case-study reveal" data-cats="b2b">
             <div>
               <div class="case-meta-row">
                 <span class="case-num">CASE 01</span>
@@ -1366,7 +2004,7 @@
               </div>
             </div>
 
-            <div class="exhibit-dark" aria-label="Обезличенная схема B2B-медиасетки и монетизации">
+            <div class="exhibit-dark spotlight-card" aria-label="Обезличенная схема B2B-медиасетки и монетизации">
               <div class="exhibit-head">
                 <span class="exhibit-kicker">B2B Media Grid · Anonymized Architecture</span>
                 <span class="exhibit-pill">NDA SAFE</span>
@@ -1393,15 +2031,15 @@
                 </div>
               </div>
 
-              <div class="chart-box">
+              <div class="chart-box" id="tg-chart-box">
                 <div class="chart-box-head">
-                  <span class="chart-box-title">Динамика совокупной аудитории сетки (тыс. подписчиков)</span>
-                  <span class="chart-box-note">+15% органический и кросс-промо рост</span>
+                  <span class="chart-box-title">Динамика совокупной аудитории сетки (наведите на точки)</span>
+                  <span class="chart-box-note" id="tg-chart-readout">+15% органический и кросс-промо рост</span>
                 </div>
                 <svg viewBox="0 0 540 132" width="100%" height="132" role="img" aria-label="График роста аудитории с 38 до 44 тысяч">
                   <defs>
                     <linearGradient id="tgGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#D44527" stop-opacity="0.34" />
+                      <stop offset="0%" stop-color="#D44527" stop-opacity="0.38" />
                       <stop offset="100%" stop-color="#D44527" stop-opacity="0.01" />
                     </linearGradient>
                   </defs>
@@ -1412,13 +2050,13 @@
                   <text x="0" y="66" fill="#8C8D94" font-family="IBM Plex Mono, monospace" font-size="10">41k</text>
                   <text x="0" y="106" fill="#8C8D94" font-family="IBM Plex Mono, monospace" font-size="10">38k</text>
 
-                  <path d="M 46 96 C 118 92, 166 84, 226 70 C 292 56, 360 44, 424 35 C 464 29, 492 26, 512 24 L 512 102 L 46 102 Z" fill="url(#tgGrad)" />
-                  <path d="M 46 96 C 118 92, 166 84, 226 70 C 292 56, 360 44, 424 35 C 464 29, 492 26, 512 24" fill="none" stroke="#D44527" stroke-width="2.5" stroke-linecap="round" />
+                  <path class="tg-area-path" d="M 46 96 C 118 92, 166 84, 226 70 C 292 56, 360 44, 424 35 C 464 29, 492 26, 512 24 L 512 102 L 46 102 Z" fill="url(#tgGrad)" />
+                  <path class="tg-line-path" d="M 46 96 C 118 92, 166 84, 226 70 C 292 56, 360 44, 424 35 C 464 29, 492 26, 512 24" fill="none" stroke="#D44527" stroke-width="2.6" stroke-linecap="round" />
 
-                  <circle cx="46" cy="96" r="4" fill="#FFFFFF" stroke="#D44527" stroke-width="2" />
-                  <circle cx="226" cy="70" r="3.5" fill="#17191D" stroke="#D44527" stroke-width="2" />
-                  <circle cx="384" cy="40" r="3.5" fill="#17191D" stroke="#D44527" stroke-width="2" />
-                  <circle cx="512" cy="24" r="4.5" fill="#D44527" stroke="#FFFFFF" stroke-width="2" />
+                  <circle class="chart-pt" cx="46" cy="96" r="5" fill="#FFFFFF" stroke="#D44527" stroke-width="2" data-tip="Старт: ~38 тыс. база, аудит каналов и рубрик" />
+                  <circle class="chart-pt" cx="226" cy="70" r="4.5" fill="#17191D" stroke="#D44527" stroke-width="2" data-tip="Этап 2: внедрён дизайн-код и системный рубрикатор" />
+                  <circle class="chart-pt" cx="384" cy="40" r="4.5" fill="#17191D" stroke="#D44527" stroke-width="2" data-tip="Этап 3: кросс-промо и запуск коммерческого медиакита" />
+                  <circle class="chart-pt" cx="512" cy="24" r="5.5" fill="#D44527" stroke="#FFFFFF" stroke-width="2" data-tip="Итог: ~44 тыс. (+15%) и 10+ интеграций от 106 тыс. ₽" />
 
                   <text x="46" y="122" fill="#98999F" font-family="IBM Plex Mono, monospace" font-size="10">Старт · ~38k</text>
                   <text x="195" y="122" fill="#98999F" font-family="IBM Plex Mono, monospace" font-size="10">Редполитика</text>
@@ -1449,7 +2087,7 @@
           </article>
 
           <!-- CASE 02 -->
-          <article class="case-study" data-cats="b2b data">
+          <article class="case-study reveal" data-cats="b2b data">
             <div>
               <div class="case-meta-row">
                 <span class="case-num">CASE 02</span>
@@ -1489,16 +2127,29 @@
               </div>
             </div>
 
-            <div class="exhibit-dark" aria-label="Интерактивный срез исследования 2804 профилей">
+            <div class="exhibit-dark spotlight-card" aria-label="Интерактивный срез исследования 2804 профилей">
               <div class="exhibit-head">
                 <span class="exhibit-kicker">Interactive Data Preview · N = 2 804 ML/Data Profiles</span>
                 <span class="exhibit-pill">КЛИКАБЕЛЬНО</span>
               </div>
 
-              <div class="explorer-controls" role="tablist" aria-label="Переключение метрики рейтинга стран">
-                <button type="button" class="exp-tab active" data-metric="total">Всего профилей</button>
-                <button type="button" class="exp-tab" data-metric="act90">Активность за 90 дней (%)</button>
-                <button type="button" class="exp-tab" data-metric="gm">Top-tier профили</button>
+              <div class="explorer-top-row">
+                <div class="explorer-controls" role="tablist" aria-label="Переключение метрики рейтинга стран">
+                  <button type="button" class="exp-tab active" data-metric="total">Всего профилей</button>
+                  <button type="button" class="exp-tab" data-metric="act90">Активность за 90 дней (%)</button>
+                  <button type="button" class="exp-tab" data-metric="gm">Top-tier профили</button>
+                </div>
+
+                <div class="mini-globe-wrap" aria-hidden="true">
+                  <svg class="mini-globe-svg" viewBox="0 0 36 36" fill="none">
+                    <circle cx="18" cy="18" r="14" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                    <ellipse cx="18" cy="18" rx="14" ry="5.5" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                    <ellipse class="globe-spin" cx="18" cy="18" rx="14" ry="14" stroke="rgba(212,69,39,0.75)" stroke-width="1.1" />
+                    <circle cx="24" cy="13" r="2.2" fill="#D44527" />
+                    <circle cx="12" cy="16" r="1.6" fill="#FFFFFF" />
+                  </svg>
+                  <span>GLOBAL INDEX</span>
+                </div>
               </div>
 
               <div class="data-rows" id="data-explorer-rows"></div>
@@ -1518,11 +2169,116 @@
             </div>
           </article>
 
-          <!-- CASE 03 -->
-          <article class="case-study" data-cats="b2c">
+          <!-- CASE 03: DODO PIZZA -->
+          <article class="case-study reveal" data-cats="data ai b2c">
             <div>
+              <div class="brand-logo-badge" aria-label="Додо Пицца">
+                <svg viewBox="22.7 22.27 375.08 42.97" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Логотип Додо Пицца">
+                  <path d="M397.3,51.5l-11.4-25c-1.3-2.7-3.1-3.9-5.7-3.9h-0.4c-2.7,0-4.5,1.2-5.8,3.9l-11.4,25c-1.1,2.5-0.3,4.7,2,5.6c2.1,0.8,4,0.3,5.2-2.1l2.6-5.5c2.3,0.8,5.2,1.2,7.8,1.2c2.8,0,5.5-0.4,7.5-1.2l2.5,5.5c1.1,2.4,3.3,2.8,5.2,2.1C397.5,56.2,398.4,53.9,397.3,51.5z M380,43.3c-1.7,0-3.6-0.2-5-0.7l4.9-10.9l4.9,10.9C383.3,43,381.7,43.3,380,43.3z"/>
+                  <path d="M356.1,49.3h-2.2V26.4c0-2.6-2-4.1-4.3-4.1c-2.3,0-4.1,1.5-4.1,4.1v22.9h-14.6V26.4c0-2.6-1.9-4.1-4.3-4.1s-4.3,1.5-4.3,4.1v26.9c0,2.3,1.5,4.1,4.1,4.1h25.4v3.7c0,2.6,1.9,4.1,4.1,4.1c2.4,0,4.1-1.5,4.1-4.1v-7.7C360.2,50.7,358.6,49.3,356.1,49.3"/>
+                  <path d="M313.8,49.3h-2.2V26.4c0-2.6-2-4.1-4.3-4.1c-2.3,0-4.1,1.5-4.1,4.1v22.9h-14.6V26.4c0-2.6-1.9-4.1-4.3-4.1s-4.3,1.5-4.3,4.1v26.9c0,2.3,1.5,4.1,4.1,4.1h25.4v3.7c0,2.6,1.9,4.1,4.1,4.1c2.4,0,4.1-1.5,4.1-4.1v-7.7C317.9,50.7,316.3,49.3,313.8,49.3"/>
+                  <path d="M266.8,22.5h-0.3c-2.5,0-4.1,1.2-5.9,3.7l-13.7,19.5V26.4c0-2.6-1.7-4.1-4-4.1c-2.4,0-4.1,1.5-4.1,4.1v26.3c0,2.8,1.9,4.7,4.7,4.7h0.4c2.6,0,4.4-1.3,6-3.7l13.7-19.5v19.5c0,2.6,1.7,4.1,4,4.1c2.3,0,4-1.5,4-4.1V27.2C271.6,24.4,269.9,22.5,266.8,22.5"/>
+                  <path d="M225.8,22.5h-23.5c-2.7,0-4.1,1.9-4.1,4.1v26.9c0,2.6,2,4.1,4.3,4.1c2.3,0,4.1-1.5,4.1-4.1V30.7h15v22.9c0,2.6,1.9,4.1,4.3,4.1c2.3,0,4.3-1.5,4.3-4.3V26.6C230.1,24.4,228.5,22.5,225.8,22.5"/>
+                  <path d="M164.9,22.3c-10.1,0-17.9,7.6-17.9,17.8c0,10.2,7.7,17.8,17.9,17.8c10,0,17.9-7.7,17.9-17.9C182.6,29.7,174.9,22.3,164.9,22.3z M164.9,49.8c-5.6,0-9.5-4.1-9.5-9.8c0-5.6,4-9.7,9.5-9.7c5.6,0,9.5,4.1,9.5,9.7C174.4,45.7,170.5,49.8,164.9,49.8z"/>
+                  <path d="M141.1,49.3h-2.2V26.7c0-2.3-1.5-4.1-4.1-4.1h-19.3c-2.3,0-3.8,1.5-3.8,4.1v5.5c0,3.9-0.1,7-0.8,10.2c-0.7,3.2-1.5,5.2-2.7,6.9h-1c-2.7,0-4,1.7-4,4.1v7.7c0,2.6,1.9,4.1,4.1,4.1c2.4,0,4.1-1.5,4.1-4.1v-3.7h25.4v3.7c0,2.6,1.9,4.1,4.1,4.1c2.4,0,4.1-1.5,4.1-4.1v-7.7C145.2,51,143.9,49.3,141.1,49.3z M130.5,49.3h-13.7c0.9-1.9,1.5-3.5,2.1-5.9c0.5-2.6,0.8-5.2,0.9-8.6l0.1-4h10.7V49.3z"/>
+                  <path d="M84.5,22.3c-10.1,0-17.9,7.6-17.9,17.8c0,10.2,7.7,17.8,17.9,17.8c10,0,17.9-7.7,17.9-17.9C102.4,29.7,94.7,22.3,84.5,22.3z M84.5,49.8C79,49.8,75,45.7,75,40c0-5.6,4-9.7,9.5-9.7c5.6,0,9.5,4.1,9.5,9.7C94,45.7,90.3,49.8,84.5,49.8z"/>
+                  <path d="M60.5,49.3h-2.2V26.7c0-2.3-1.5-4.1-4.1-4.1H34.9c-2.3,0-3.8,1.5-3.8,4.1v5.5c0,3.9,0,7-0.8,10.2c-0.7,3.2-1.5,5.2-2.7,6.9h-0.9c-2.7,0-4,1.7-4,4.1v7.7c0,2.6,1.9,4.1,4.1,4.1c2.4,0,4.1-1.5,4.1-4.1v-3.7h25.4v3.7c0,2.6,1.9,4.1,4.1,4.1c2.4,0,4.1-1.5,4.1-4.1v-7.7C64.7,51,63.4,49.3,60.5,49.3z M50,49.3H36.2c0.9-1.9,1.5-3.5,2.1-5.9c0.5-2.6,0.8-5.2,0.9-8.6l0.1-4H50L50,49.3z"/>
+                </svg>
+                <span>Франчайзи ООО «Вкус» · ВКР СПбПУ</span>
+              </div>
+
               <div class="case-meta-row">
                 <span class="case-num">CASE 03</span>
+                <span class="case-org">Практика у франчайзи «Додо Пицца» · Диплом СПбПУ · 2026</span>
+              </div>
+              <h3 class="case-title">BI + ИИ-контур рекламной аналитики в Yandex DataLens</h3>
+              <p class="case-summary">
+                Объединил разрозненные данные рекламных кабинетов, контент-плана и план-факта пиццерий в единый контур управления кампаниями.
+              </p>
+              <ul class="case-points">
+                <li><strong>BI-дашборд (Yandex DataLens):</strong> 5 экранов с фильтрами по периоду, городу, каналу и точке (расходы, заказы, ДРР, план-факт).</li>
+                <li><strong>ИИ-рекомендации (GigaChat API):</strong> замкнутая цепочка «отклонение -> рекомендация -> действие -> проверка эффекта».</li>
+                <li><strong>Расчёт пилота (4 мес.):</strong> экономия 247,5 ч ручной сводки (-73%), чистый эффект 443,6 тыс. ₽ и окупаемость ~1,1 мес.</li>
+              </ul>
+
+              <div class="case-metrics">
+                <div>
+                  <div class="cm-val">443,6 тыс. ₽</div>
+                  <div class="cm-lbl">расчётный чистый эффект (4 мес.)</div>
+                </div>
+                <div>
+                  <div class="cm-val">247,5 ч</div>
+                  <div class="cm-lbl">экономия труда (-73%)</div>
+                </div>
+                <div>
+                  <div class="cm-val">~1,1 мес.</div>
+                  <div class="cm-lbl">расчётная окупаемость</div>
+                </div>
+              </div>
+
+              <div class="tag-row">
+                <span class="tag">Yandex DataLens</span>
+                <span class="tag">GigaChat API</span>
+                <span class="tag">BI &amp; ДРР</span>
+                <span class="tag">Додо Пицца</span>
+              </div>
+            </div>
+
+            <div class="exhibit-dark spotlight-card" aria-label="Реальный дашборд Yandex DataLens и воронка ИИ-рекомендаций для Додо Пицца">
+              <div class="exhibit-head">
+                <span class="exhibit-kicker">Yandex DataLens · Closed-Loop AI Marketing Analytics</span>
+                <span class="exhibit-pill" style="background:rgba(255,105,0,0.2);color:#FF9248;">ДОДО ПИЦЦА · ПРАКТИКА</span>
+              </div>
+
+              <div class="dodo-funnel">
+                <div class="dodo-step">
+                  <div class="dodo-n">1 893</div>
+                  <div class="dodo-l">выявлено отклонений</div>
+                </div>
+                <div class="dodo-step">
+                  <div class="dodo-n">690</div>
+                  <div class="dodo-l">ИИ-рекомендаций</div>
+                </div>
+                <div class="dodo-step">
+                  <div class="dodo-n">450</div>
+                  <div class="dodo-l">принято в работу</div>
+                </div>
+                <div class="dodo-step">
+                  <div class="dodo-n">415</div>
+                  <div class="dodo-l">выполнено действий</div>
+                </div>
+                <div class="dodo-step is-win">
+                  <div class="dodo-n">375</div>
+                  <div class="dodo-l">положительный эффект</div>
+                </div>
+              </div>
+
+              <div class="dl-shots">
+                <div class="dl-shot" data-lightbox="./assets/dodo_datalens_effect.jpg" data-caption="Yandex DataLens (Додо Пицца / ООО «Вкус»): экран расчёта эффекта и до/после по рекомендациям в Яндекс Директе">
+                  <img src="./assets/dodo_datalens_effect.jpg" alt="Скриншот дашборда Yandex DataLens: эффект по рекомендациям и таблица до/после" loading="lazy" />
+                  <span class="photo-zoom-hint">Увеличить</span>
+                  <span class="dl-shot-label">ЭКРАН «ЭФФЕКТ» · ДО / ПОСЛЕ</span>
+                </div>
+                <div class="dl-shot" data-lightbox="./assets/dodo_datalens_chain.jpg" data-caption="Yandex DataLens (Додо Пицца / ООО «Вкус»): цепочка отклонение -> гипотеза ИИ -> рекомендация -> действие -> результат">
+                  <img src="./assets/dodo_datalens_chain.jpg" alt="Скриншот дашборда Yandex DataLens: цепочка доказательства и управленческий контроль" loading="lazy" />
+                  <span class="photo-zoom-hint">Увеличить</span>
+                  <span class="dl-shot-label">ЦЕПОЧКА ИИ И КОНТРОЛЬ</span>
+                </div>
+              </div>
+
+              <div class="insight-bar">
+                <div class="insight-text">
+                  <strong>Реальный рабочий дашборд:</strong> кликните на скриншот для просмотра в полном размере. Цифры по 4-месячному пилоту на данных франчайзи.
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CASE 04 -->
+          <article class="case-study reveal" data-cats="b2c">
+            <div>
+              <div class="case-meta-row">
+                <span class="case-num">CASE 04</span>
                 <span class="case-org">Фонд «Усадьба Киискиля» · 2023-2025</span>
               </div>
               <h3 class="case-title">Контент-стратегия и органический рост культурно-туристического бренда</h3>
@@ -1559,14 +2315,16 @@
             </div>
 
             <div class="photo-exhibit">
-              <figure class="photo-main" style="margin:0">
+              <figure class="photo-main" style="margin:0" data-lightbox="./assets/kiiskila_manor.jpg" data-caption="Усадьба Киискиля · Главный усадебный дом у пруда (реальная съёмка проекта)">
                 <img src="./assets/kiiskila_manor.jpg" alt="Историческое здание усадьбы Киискиля с отражением в пруду" loading="lazy" />
+                <span class="photo-zoom-hint">Увеличить</span>
                 <figcaption class="photo-caption">УСАДЬБА КИИСКИЛЯ · РЕАЛЬНАЯ СЪЁМКА ПРОЕКТА</figcaption>
               </figure>
 
               <div class="photo-bottom-grid">
-                <div class="photo-sub-img">
+                <div class="photo-sub-img" data-lightbox="./assets/kiiskila_tower.jpg" data-caption="Усадьба Киискиля · Историческая водонапорная башня и беседка">
                   <img src="./assets/kiiskila_tower.jpg" alt="Историческая башня и беседка на территории усадьбы Киискиля" loading="lazy" />
+                  <span class="photo-zoom-hint">Увеличить</span>
                 </div>
 
                 <div class="b2c-stat-card">
@@ -1590,11 +2348,11 @@
             </div>
           </article>
 
-          <!-- CASE 04 -->
-          <article class="case-study" data-cats="ai data">
+          <!-- CASE 05 -->
+          <article class="case-study reveal" data-cats="ai data">
             <div>
               <div class="case-meta-row">
-                <span class="case-num">CASE 04</span>
+                <span class="case-num">CASE 05</span>
                 <span class="case-org">B2B-команда + Магистратура СПбПУ · 2025-2026</span>
               </div>
               <h3 class="case-title">AI-воркфлоу в контент-маркетинге и исследование восприятия ИИ-креативов</h3>
@@ -1631,13 +2389,13 @@
             </div>
 
             <div class="ai-stack">
-              <div class="exhibit-dark" style="padding:22px">
+              <div class="exhibit-dark spotlight-card" style="padding:22px">
                 <div class="exhibit-head" style="margin-bottom:16px;padding-bottom:12px">
                   <span class="exhibit-kicker">AI Production Pipeline · Daily Marketing Ops</span>
-                  <span class="exhibit-pill">4 ЭТАПА</span>
+                  <span class="exhibit-pill">LIVE CYCLE</span>
                 </div>
-                <div class="pipeline-grid">
-                  <div class="pipe-step">
+                <div class="pipeline-grid" id="ai-pipeline">
+                  <div class="pipe-step is-pulse">
                     <div class="pipe-idx">01 / РЕСЁРЧ</div>
                     <div class="pipe-name">Сбор фактуры</div>
                     <div class="pipe-desc">Мониторинг источников, выжимка отчётов и инсайтов</div>
@@ -1660,7 +2418,7 @@
                 </div>
               </div>
 
-              <div class="study-card">
+              <div class="study-card" id="study-card">
                 <div class="study-head">
                   <span class="study-title">Исследование СПбПУ (2026): точность распознавания ИИ-креатива в A/B-тестах</span>
                   <span class="eyebrow">Соцсети · 18-25 лет</span>
@@ -1669,22 +2427,22 @@
                 <div class="study-bars">
                   <div class="sbar-col">
                     <div class="sbar-pct">70.0%</div>
-                    <div class="sbar-meter"><div class="sbar-fill" style="width:70%"></div></div>
+                    <div class="sbar-meter"><div class="sbar-fill" style="--target-w:70%"></div></div>
                     <div class="sbar-cap">Пара 1 · верное определение ИИ</div>
                   </div>
                   <div class="sbar-col">
                     <div class="sbar-pct">67.5%</div>
-                    <div class="sbar-meter"><div class="sbar-fill" style="width:67.5%"></div></div>
+                    <div class="sbar-meter"><div class="sbar-fill" style="--target-w:67.5%"></div></div>
                     <div class="sbar-cap">Пара 2 · верное определение ИИ</div>
                   </div>
                   <div class="sbar-col">
                     <div class="sbar-pct">65.0%</div>
-                    <div class="sbar-meter"><div class="sbar-fill" style="width:65%"></div></div>
+                    <div class="sbar-meter"><div class="sbar-fill" style="--target-w:65%"></div></div>
                     <div class="sbar-cap">Пара 4 · верное определение ИИ</div>
                   </div>
                   <div class="sbar-col">
                     <div class="sbar-pct">72.5%</div>
-                    <div class="sbar-meter"><div class="sbar-fill" style="width:72.5%"></div></div>
+                    <div class="sbar-meter"><div class="sbar-fill" style="--target-w:72.5%"></div></div>
                     <div class="sbar-cap">оценили естественность на 2 из 5</div>
                   </div>
                 </div>
@@ -1702,7 +2460,7 @@
     <!-- Approach & Stack -->
     <section class="section" id="approach">
       <div class="container split-section">
-        <div>
+        <div class="reveal">
           <span class="eyebrow">Компетенции и стек</span>
           <h2 class="section-title">Как устроена моя работа</h2>
           <p class="split-lead">
@@ -1710,7 +2468,7 @@
           </p>
         </div>
 
-        <div class="spec-list">
+        <div class="spec-list reveal reveal-delay-1">
           <div class="spec-row">
             <div class="spec-num">01</div>
             <div>
@@ -1753,7 +2511,7 @@
     <!-- Experience & Education -->
     <section class="section" id="experience">
       <div class="container">
-        <div class="section-head" style="margin-bottom:28px">
+        <div class="section-head reveal" style="margin-bottom:28px">
           <div>
             <span class="eyebrow">Бэкграунд</span>
             <h2 class="section-title">Опыт и образование</h2>
@@ -1761,7 +2519,7 @@
           <span class="eyebrow">Общий опыт · 3+ года · Английский B2</span>
         </div>
 
-        <div class="exp-list">
+        <div class="exp-list reveal reveal-delay-1">
           <div class="exp-row">
             <div class="exp-date">Окт 2025 - сейчас</div>
             <div>
@@ -1783,10 +2541,10 @@
           <div class="exp-row">
             <div class="exp-date">2024 - 2026</div>
             <div>
-              <div class="exp-role">Магистратура «Маркетинг»</div>
-              <div class="exp-org">СПбПУ им. Петра Великого (Политех)</div>
+              <div class="exp-role">Магистратура «Менеджмент: Маркетинговые коммуникации и рыночная аналитика»</div>
+              <div class="exp-org">СПбПУ им. Петра Великого · Практика у франчайзи «Додо Пицца» (ООО «Вкус»)</div>
             </div>
-            <div class="exp-note">Исследование восприятия ИИ-сгенерированных рекламных креативов в социальных сетях (A/B-эксперимент, доверие к бренду и границы применимости).</div>
+            <div class="exp-note">ВКР по нейросетевой оптимизации рекламных кампаний: BI-дашборд в Yandex DataLens, ИИ-слой рекомендаций (GigaChat API) и расчётная оценка пилота (443,6 тыс. ₽ эффекта, -73% ручной аналитики).</div>
           </div>
 
           <div class="exp-row">
@@ -1813,7 +2571,7 @@
 
   <footer class="footer-wrap" id="contact">
     <div class="container">
-      <div class="footer-panel">
+      <div class="footer-panel spotlight-card reveal">
         <div>
           <span class="exhibit-kicker">Контакты · Быстрый ответ в Telegram</span>
           <h2 class="footer-title">Обсудим задачи вашей команды</h2>
@@ -1864,9 +2622,256 @@
     </div>
   </footer>
 
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+      <div class="lightbox-bar">
+        <span id="lightbox-caption"></span>
+        <button type="button" class="lightbox-close" id="lightbox-close">Закрыть (Esc)</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
-      // 1. Category Filter
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Hero Interactive Data-Topology Canvas (restrained Swiss editorial signal field)
+      const canvas = document.getElementById('hero-topology');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const mouse = { x: -999, y: -999 };
+        let nodes = [];
+
+        function initNodes() {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          w = rect.width;
+          h = rect.height;
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const count = w < 720 ? 18 : 34;
+          nodes = [];
+          for (let i = 0; i < count; i++) {
+            // Bias slightly toward upper-right & edges so typography stays ultra-legible
+            const x = Math.random() * w;
+            const y = Math.random() * h;
+            nodes.push({
+              x,
+              y,
+              vx: (Math.random() - 0.5) * 0.28,
+              vy: (Math.random() - 0.5) * 0.24,
+              r: i % 6 === 0 ? 3.1 : 1.9,
+              accent: i % 6 === 0,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        function drawFrame(t) {
+          ctx.clearRect(0, 0, w, h);
+
+          // Subtle architectural contour arcs in top-right quadrant
+          ctx.save();
+          ctx.strokeStyle = 'rgba(20, 20, 19, 0.055)';
+          ctx.lineWidth = 1;
+          const cx = w * 0.84;
+          const cy = h * 0.22;
+          [110, 195, 290, 395].forEach((rad, idx) => {
+            ctx.beginPath();
+            ctx.setLineDash(idx % 2 === 0 ? [] : [4, 6]);
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          // Update & draw connecting edges
+          const maxDist = w < 720 ? 120 : 165;
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            if (!reducedMotion) {
+              n.x += n.vx;
+              n.y += n.vy;
+              if (n.x < 10 || n.x > w - 10) n.vx *= -1;
+              if (n.y < 10 || n.y > h - 10) n.vy *= -1;
+            }
+
+            // Gentle pointer repulsion
+            const dxm = n.x - mouse.x;
+            const dym = n.y - mouse.y;
+            const dm = Math.hypot(dxm, dym);
+            if (dm < 140 && dm > 1 && !reducedMotion) {
+              n.x += (dxm / dm) * 0.45;
+              n.y += (dym / dm) * 0.45;
+            }
+
+            for (let j = i + 1; j < nodes.length; j++) {
+              const m = nodes[j];
+              const d = Math.hypot(n.x - m.x, n.y - m.y);
+              if (d < maxDist) {
+                const alpha = (1 - d / maxDist) * 0.14;
+                ctx.beginPath();
+                ctx.moveTo(n.x, n.y);
+                ctx.lineTo(m.x, m.y);
+                ctx.strokeStyle = (n.accent || m.accent)
+                  ? `rgba(212, 69, 39, ${(alpha * 1.45).toFixed(3)})`
+                  : `rgba(20, 20, 19, ${alpha.toFixed(3)})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+          }
+
+          // Draw nodes + occasional vermilion signal pulse
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = n.accent ? 'rgba(212, 69, 39, 0.72)' : 'rgba(20, 20, 19, 0.22)';
+            ctx.fill();
+
+            if (n.accent && !reducedMotion) {
+              const pulse = (Math.sin(t * 0.002 + n.phase) + 1) * 0.5;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, n.r + 3 + pulse * 6, 0, Math.PI * 2);
+              ctx.strokeStyle = `rgba(212, 69, 39, ${(0.28 * (1 - pulse)).toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          if (!reducedMotion) {
+            requestAnimationFrame(drawFrame);
+          }
+        }
+
+        initNodes();
+        drawFrame(0);
+        window.addEventListener('resize', initNodes);
+        document.querySelector('.hero').addEventListener('pointermove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          mouse.x = e.clientX - rect.left;
+          mouse.y = e.clientY - rect.top;
+        });
+        document.querySelector('.hero').addEventListener('pointerleave', () => {
+          mouse.x = -999;
+          mouse.y = -999;
+        });
+      }
+
+      // 2. Ambient cursor glow & dark-panel spotlight tracking
+      const ambientGlow = document.getElementById('ambient-glow');
+      if (!reducedMotion && ambientGlow) {
+        window.addEventListener('pointermove', (e) => {
+          ambientGlow.style.setProperty('--mx', e.clientX + 'px');
+          ambientGlow.style.setProperty('--my', e.clientY + 'px');
+        }, { passive: true });
+      }
+
+      document.querySelectorAll('.spotlight-card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--sx', (e.clientX - r.left) + 'px');
+          card.style.setProperty('--sy', (e.clientY - r.top) + 'px');
+        });
+      });
+
+      // 3. Scroll progress bar & active nav link
+      const progressBar = document.getElementById('scroll-progress');
+      const navLinks = document.querySelectorAll('.nav-links a[data-nav]');
+      const trackedSections = ['cases', 'approach', 'experience', 'contact'].map((id) => document.getElementById(id));
+
+      function updateScrollUI() {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+        if (progressBar) progressBar.style.transform = `scaleX(${pct})`;
+
+        let activeId = '';
+        trackedSections.forEach((sec) => {
+          if (sec && sec.getBoundingClientRect().top <= 180) activeId = sec.id;
+        });
+        navLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.nav === activeId));
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      // 4. Scroll Reveal Observer + Chart & Study Bar Draw Triggers
+      const revealEls = document.querySelectorAll('.reveal');
+      const tgChartBox = document.getElementById('tg-chart-box');
+      const studyCard = document.getElementById('study-card');
+
+      if ('IntersectionObserver' in window && !reducedMotion) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+        revealEls.forEach((el) => io.observe(el));
+
+        const drawIO = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-drawn');
+              drawIO.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.25 });
+        if (tgChartBox) drawIO.observe(tgChartBox);
+        if (studyCard) drawIO.observe(studyCard);
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+        if (tgChartBox) tgChartBox.classList.add('is-drawn');
+        if (studyCard) studyCard.classList.add('is-drawn');
+      }
+
+      // 5. KPI Count-Up Animation on Load
+      if (!reducedMotion) {
+        const kpiNodes = document.querySelectorAll('.kpi-value[data-count-to], .kpi-value[data-count-dual]');
+        const dur = 950;
+        const start = performance.now();
+
+        function tickKPI(now) {
+          const p = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - p, 3);
+          kpiNodes.forEach((el) => {
+            if (el.dataset.countDual) {
+              const [a, b] = el.dataset.countDual.split(',').map(Number);
+              el.textContent = `+${Math.round(a * ease)}% / +${Math.round(b * ease)}%`;
+            } else {
+              const target = Number(el.dataset.countTo);
+              const pre = el.dataset.countPrefix || '';
+              const suf = el.dataset.countSuffix || '';
+              el.textContent = `${pre}${Math.round(target * ease)}${suf}`;
+            }
+          });
+          if (p < 1) requestAnimationFrame(tickKPI);
+        }
+        requestAnimationFrame(tickKPI);
+      }
+
+      // 6. Interactive Case 01 Chart Point Tooltips
+      const readout = document.getElementById('tg-chart-readout');
+      const defaultReadout = readout ? readout.textContent : '';
+      document.querySelectorAll('.chart-pt').forEach((pt) => {
+        pt.addEventListener('mouseenter', () => {
+          if (readout) readout.textContent = pt.dataset.tip;
+        });
+        pt.addEventListener('mouseleave', () => {
+          if (readout) readout.textContent = defaultReadout;
+        });
+        pt.addEventListener('click', () => {
+          if (readout) readout.textContent = pt.dataset.tip;
+        });
+      });
+
+      // 7. Category Filter
       const filterBtns = document.querySelectorAll('.filter-btn');
       const cases = document.querySelectorAll('.case-study');
 
@@ -1878,11 +2883,12 @@
             const cats = (card.dataset.cats || '').split(' ');
             const visible = target === 'all' || cats.includes(target);
             card.classList.toggle('is-hidden', !visible);
+            if (visible) card.classList.add('is-visible');
           });
         });
       });
 
-      // 2. Interactive Case 02 Data Explorer (Real verified anonymized dataset N = 2 804)
+      // 8. Interactive Case 02 Data Explorer (Real verified anonymized dataset N = 2 804)
       const COUNTRIES = [
         { name: 'США', total: 488, gm: 67, act90: 31.8 },
         { name: 'Япония', total: 428, gm: 90, act90: 69.2, highlight: true },
@@ -1914,12 +2920,17 @@
             return `
               <div class="${cls}">
                 <div class="dr-country"><span class="dr-rank">0${idx + 1}</span><span>${c.name}</span></div>
-                <div class="dr-track"><div class="dr-bar" style="width:${pct}%"></div></div>
+                <div class="dr-track"><div class="dr-bar" data-w="${pct}%" style="width:0%"></div></div>
                 <div class="dr-val">${valLabel}</div>
               </div>
             `;
           })
           .join('');
+        requestAnimationFrame(() => {
+          rowsRoot.querySelectorAll('.dr-bar').forEach((bar) => {
+            bar.style.width = bar.dataset.w;
+          });
+        });
         insightEl.innerHTML = INSIGHTS[metric];
       }
 
@@ -1932,7 +2943,45 @@
 
       renderExplorer('total');
 
-      // 3. Copy Email helper
+      // 9. Case 04 AI Pipeline Live Pulse Cycle
+      const pipeSteps = document.querySelectorAll('#ai-pipeline .pipe-step');
+      if (pipeSteps.length && !reducedMotion) {
+        let idx = 0;
+        setInterval(() => {
+          pipeSteps.forEach((s, i) => s.classList.toggle('is-pulse', i === idx));
+          idx = (idx + 1) % pipeSteps.length;
+        }, 1600);
+      }
+
+      // 10. Lightbox for Case 03 Photos
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCap = document.getElementById('lightbox-caption');
+      const lbClose = document.getElementById('lightbox-close');
+
+      function closeLightbox() {
+        lightbox.classList.remove('is-open');
+      }
+
+      document.querySelectorAll('[data-lightbox]').forEach((el) => {
+        el.addEventListener('click', () => {
+          lbImg.src = el.dataset.lightbox;
+          lbCap.textContent = el.dataset.caption || '';
+          lightbox.classList.add('is-open');
+        });
+      });
+
+      if (lbClose) lbClose.addEventListener('click', closeLightbox);
+      if (lightbox) {
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+      });
+
+      // 11. Copy Email helper
       function bindCopy(id, doneLabel) {
         const el = document.getElementById(id);
         if (!el) return;
