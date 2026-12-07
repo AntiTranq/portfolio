@@ -13,6 +13,44 @@
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,500;1,500;1,600&display=swap" rel="stylesheet" />
   <style>
     :root {
+      --bg: #0B0C0F;
+      --surface: #14161B;
+      --surface-alt: #1C1F27;
+      --showcase: #111318;
+      --showcase-surface: #181B22;
+      --showcase-border: rgba(255, 255, 255, 0.11);
+      --showcase-ink: #F3F2EE;
+      --showcase-muted: #98999F;
+      --ink: #F3F2EE;
+      --ink-2: #B4B4AC;
+      --muted: #7F8088;
+      --border: rgba(255, 255, 255, 0.09);
+      --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.10);
+      --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 18px 40px -18px rgba(0, 0, 0, 0.65);
+      --accent: #E85232;
+      --accent-hover: #FF6342;
+      --accent-soft: rgba(232, 82, 50, 0.14);
+      --header-bg: rgba(11, 12, 15, 0.80);
+      --pill-bg: rgba(255, 255, 255, 0.06);
+      --hover-tint: rgba(255, 255, 255, 0.055);
+      --ticker-bg: rgba(255, 255, 255, 0.03);
+      --grid-line: rgba(255, 255, 255, 0.032);
+      --meter-track: rgba(255, 255, 255, 0.11);
+      --btn-primary-bg: #F3F2EE;
+      --btn-primary-ink: #0B0C0F;
+      --dodo-badge-ink: #FF9248;
+      --glow-1: rgba(232, 82, 50, 0.095);
+      --glow-2: rgba(74, 224, 186, 0.05);
+      --radius: 10px;
+      --radius-lg: 14px;
+      --max-w: 1220px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Lora', Georgia, serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-theme="light"] {
       --bg: #F7F6F2;
       --surface: #FFFFFF;
       --surface-alt: #EFECE5;
@@ -30,13 +68,17 @@
       --accent: #D44527;
       --accent-hover: #B8371D;
       --accent-soft: rgba(212, 69, 39, 0.09);
-      --radius: 10px;
-      --radius-lg: 14px;
-      --max-w: 1220px;
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-serif: 'Lora', Georgia, serif;
-      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      --header-bg: rgba(247, 246, 242, 0.86);
+      --pill-bg: rgba(255, 255, 255, 0.72);
+      --hover-tint: rgba(255, 255, 255, 0.68);
+      --ticker-bg: rgba(255, 255, 255, 0.55);
+      --grid-line: rgba(20, 20, 19, 0.022);
+      --meter-track: rgba(20, 20, 19, 0.10);
+      --btn-primary-bg: #141413;
+      --btn-primary-ink: #FFFFFF;
+      --dodo-badge-ink: #C95200;
+      --glow-1: rgba(212, 69, 39, 0.065);
+      --glow-2: rgba(20, 20, 19, 0.03);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -72,8 +114,8 @@
       z-index: 0;
       pointer-events: none;
       background-image:
-        linear-gradient(to right, rgba(20, 20, 19, 0.022) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(20, 20, 19, 0.022) 1px, transparent 1px);
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
       background-size: 64px 64px;
       mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25) 70%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 20%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25) 70%, transparent 100%);
@@ -95,8 +137,8 @@
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(620px circle at var(--mx, 72%) var(--my, 18%), rgba(212, 69, 39, 0.065), transparent 60%),
-        radial-gradient(540px circle at 14% 72%, rgba(20, 20, 19, 0.03), transparent 65%);
+        radial-gradient(620px circle at var(--mx, 72%) var(--my, 18%), var(--glow-1), transparent 60%),
+        radial-gradient(540px circle at 14% 72%, var(--glow-2), transparent 65%);
       transition: background 0.2s ease;
     }
 
@@ -156,7 +198,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(247, 246, 242, 0.86);
+      background: var(--header-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -249,6 +291,39 @@
       gap: 10px;
     }
 
+    .theme-toggle {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, transform 0.22s var(--ease-out), color 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-alt);
+      transform: translateY(-1px);
+    }
+
+    .theme-toggle:active { transform: scale(0.96); }
+
+    .theme-toggle svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .theme-toggle .icon-moon { display: none; }
+    [data-theme="light"] .theme-toggle .icon-sun { display: none; }
+    [data-theme="light"] .theme-toggle .icon-moon { display: block; }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -267,12 +342,13 @@
     .btn:active { transform: scale(0.98); }
 
     .btn-primary {
-      background: var(--ink);
-      color: #FFFFFF;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
     }
 
     .btn-primary:hover {
       background: var(--accent);
+      color: #FFFFFF;
       transform: translateY(-1px);
       box-shadow: 0 10px 22px -10px rgba(212, 69, 39, 0.55);
     }
@@ -358,7 +434,7 @@
       font-size: 11.5px;
       color: var(--ink-2);
       letter-spacing: 0.03em;
-      background: rgba(255, 255, 255, 0.72);
+      background: var(--pill-bg);
       padding: 6px 12px;
       border-radius: 999px;
       box-shadow: var(--shadow-border);
@@ -505,7 +581,7 @@
     }
 
     .kpi-item:hover {
-      background: rgba(255, 255, 255, 0.7);
+      background: var(--hover-tint);
       transform: translateY(-2px);
     }
 
@@ -529,7 +605,7 @@
     /* Editorial Ticker Band */
     .ticker-band {
       border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.55);
+      background: var(--ticker-bg);
       overflow: hidden;
       padding: 13px 0;
       user-select: none;
@@ -622,8 +698,8 @@
     }
 
     .filter-btn.active {
-      background: var(--ink);
-      color: #FFFFFF;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
       box-shadow: none;
     }
 
@@ -1187,7 +1263,7 @@
       font-size: 10.5px;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: #C95200;
+      color: var(--dodo-badge-ink);
     }
 
     .dodo-funnel {
@@ -1487,7 +1563,7 @@
     .sbar-meter {
       height: 6px;
       border-radius: 999px;
-      background: rgba(20, 20, 19, 0.1);
+      background: var(--meter-track);
       margin: 8px 0 7px;
       overflow: hidden;
     }
@@ -1553,7 +1629,7 @@
     }
 
     .spec-row:hover {
-      background: rgba(255, 255, 255, 0.68);
+      background: var(--hover-tint);
       transform: translateX(4px);
     }
 
@@ -1602,7 +1678,7 @@
     }
 
     .exp-row:hover {
-      background: rgba(255, 255, 255, 0.68);
+      background: var(--hover-tint);
       transform: translateX(4px);
     }
 
@@ -1638,6 +1714,7 @@
     .footer-panel {
       background: var(--showcase);
       color: var(--showcase-ink);
+      border: 1px solid var(--showcase-border);
       border-radius: 18px;
       padding: 48px;
       display: grid;
@@ -1925,6 +2002,15 @@
       .sbar-fill { width: var(--target-w) !important; }
     }
   </style>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('portfolio_theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch (_) {}
+    })();
+  </script>
 </head>
 <body>
   <!-- Ambient Architectural Background Layer + Interactive 3D Canvas -->
@@ -1946,6 +2032,10 @@
         <a href="#contact" data-nav="contact">Контакты</a>
       </nav>
       <div class="header-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Переключить тему" title="Сменить тему">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.35 14.55A8.5 8.5 0 0 1 9.45 3.65a8.5 8.5 0 1 0 10.9 10.9Z"/></svg>
+        </button>
         <a href="./Anton_Yatsenko_Portfolio_2026.pdf" class="btn btn-secondary" download>PDF-портфолио</a>
         <a href="https://t.me/antitranq" target="_blank" rel="noopener noreferrer" class="btn btn-accent">
           <svg class="btn-tg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.66a1.5 1.5 0 0 0-1.6-.23L2.88 11.4a1.25 1.25 0 0 0 .06 2.34l4.46 1.48 1.72 5.34a1.1 1.1 0 0 0 1.82.45l2.58-2.51 4.55 3.34a1.4 1.4 0 0 0 2.2-.84l2.74-14.6a1.5 1.5 0 0 0-1.07-1.74Zm-4.08 4.18-7.45 6.77-.3 3.18-1.15-3.65 8.9-6.3Z"/></svg>
@@ -2739,6 +2829,24 @@
   <script>
     (function () {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let isDarkTheme = document.documentElement.dataset.theme !== 'light';
+      let onThemeToggleRedraw = null;
+
+      const themeToggleBtn = document.getElementById('theme-toggle');
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+          isDarkTheme = !isDarkTheme;
+          if (isDarkTheme) {
+            delete document.documentElement.dataset.theme;
+          } else {
+            document.documentElement.dataset.theme = 'light';
+          }
+          try {
+            localStorage.setItem('portfolio_theme', isDarkTheme ? 'dark' : 'light');
+          } catch (_) {}
+          if (onThemeToggleRedraw) onThemeToggleRedraw();
+        });
+      }
 
       // 1. Interactive 3D Studio Background (WebGL 1.0 SDF Raymarched Refractive Glass & Polycubes)
       const canvas = document.getElementById('bg-3d');
@@ -2767,6 +2875,7 @@
           uniform float uScroll;
           uniform float uAspect;
           uniform float uGlobalAlpha;
+          uniform float uDarkMode;
 
           mat2 rot(float a) {
             float c = cos(a);
@@ -2788,8 +2897,8 @@
             bool isMobile = uAspect < 0.85;
             float mobX = 1.74 * uAspect;
             if (idx == 1) {
-              sc = isMobile ? 0.44 : 0.78;
-              return isMobile ? vec2(mobX * 0.76, 1.18) : vec2(2.24, 0.18);
+              sc = isMobile ? 0.48 : 0.82;
+              return isMobile ? vec2(mobX * 0.74, 1.18) : vec2(2.26, 0.12);
             } else if (idx == 2) {
               sc = isMobile ? 0.40 : 0.62;
               return isMobile ? vec2(mobX * 0.92, -1.66) : vec2(-2.56, -0.94);
@@ -2934,7 +3043,7 @@
             return clamp(1.0 - 2.35 * occ, 0.25, 1.0);
           }
 
-          vec3 envMap(vec3 d) {
+          vec3 envMapLight(vec3 d) {
             vec3 dn = normalize(d);
             vec3 paper = mix(vec3(0.94, 0.93, 0.90), vec3(0.99, 0.99, 0.98), clamp(dn.y * 0.5 + 0.5, 0.0, 1.0));
 
@@ -2955,6 +3064,32 @@
             col = mix(col, vec3(0.62, 0.94, 0.88), coolCard * 0.24);
 
             return clamp(col, 0.0, 1.25);
+          }
+
+          vec3 envMapDark(vec3 d) {
+            vec3 dn = normalize(d);
+            vec3 col = mix(vec3(0.03, 0.035, 0.055), vec3(0.09, 0.11, 0.16), clamp(dn.y * 0.5 + 0.5, 0.0, 1.0));
+
+            // High-contrast studio softbox strips cutting sharply across glass facets
+            float sb1 = smoothstep(0.08, 0.0, abs(dn.y + dn.x * 0.48 - 0.22)) * smoothstep(-0.35, 0.55, dn.z);
+            float sb2 = smoothstep(0.06, 0.0, abs(dn.x - dn.z * 0.58 + 0.34)) * smoothstep(-0.4, 0.6, dn.y + 0.25);
+            float overhead = smoothstep(0.46, 0.84, dn.y) * smoothstep(-0.25, 0.65, dn.z);
+            col += vec3(1.55, 1.62, 1.75) * (sb1 * 0.85 + sb2 * 0.68 + overhead * 0.72);
+
+            // Vivid studio color-gel tubes (cyan-mint, electric violet-indigo, warm coral)
+            float cyanTube = smoothstep(0.18, 0.78, dn.x * 0.72 + dn.y * 0.42 - dn.z * 0.2);
+            float violetTube = smoothstep(0.12, 0.72, -dn.x * 0.45 + dn.y * 0.65 + dn.z * 0.3);
+            float coralTube = smoothstep(0.18, 0.78, -dn.x * 0.68 - dn.y * 0.48);
+
+            col += vec3(0.24, 0.96, 0.86) * cyanTube * 0.52;
+            col += vec3(0.58, 0.44, 1.10) * violetTube * 0.48;
+            col += vec3(1.05, 0.36, 0.22) * coralTube * 0.44;
+
+            return clamp(col, 0.0, 1.85);
+          }
+
+          vec3 envMap(vec3 d) {
+            return mix(envMapLight(d), envMapDark(d), uDarkMode);
           }
 
           vec3 safeRefract(vec3 rd, vec3 n, float eta, vec3 reflDir) {
@@ -3018,11 +3153,21 @@
             float g2 = exp(-2.7 * max(0.0, minD2));
             float g3 = exp(-3.0 * max(0.0, minD3));
 
+            vec3 cGlow1 = mix(vec3(0.76, 0.86, 0.94), vec3(0.34, 0.76, 1.00), uDarkMode);
+            vec3 cGlow2 = mix(vec3(0.92, 0.36, 0.20), vec3(0.98, 0.38, 0.22), uDarkMode);
+            vec3 cGlow3 = mix(vec3(0.32, 0.86, 0.73), vec3(0.26, 0.94, 0.80), uDarkMode);
+
             vec3 glowCol =
-              vec3(0.76, 0.86, 0.94) * g1 * 0.14 +
-              vec3(0.92, 0.36, 0.20) * g2 * 0.20 +
-              vec3(0.32, 0.86, 0.73) * g3 * 0.18;
-            float glowA = clamp(g1 * 0.09 + g2 * 0.16 + g3 * 0.14, 0.0, 0.22) * uGlobalAlpha;
+              cGlow1 * g1 * mix(0.14, 0.28, uDarkMode) +
+              cGlow2 * g2 * mix(0.20, 0.26, uDarkMode) +
+              cGlow3 * g3 * mix(0.18, 0.24, uDarkMode);
+            float glowA = clamp(
+              g1 * mix(0.09, 0.21, uDarkMode) +
+              g2 * mix(0.16, 0.22, uDarkMode) +
+              g3 * mix(0.14, 0.20, uDarkMode),
+              0.0,
+              mix(0.22, 0.30, uDarkMode)
+            ) * uGlobalAlpha;
             vec4 bgSample = (glowA >= 0.003)
               ? vec4(clamp(glowCol / max(glowA / uGlobalAlpha, 0.001), 0.0, 1.0), glowA)
               : vec4(0.0);
@@ -3041,23 +3186,24 @@
               vec4 fgSample;
               if (effId < 1.5) {
                 vec3 reflDir = reflect(rd, nor);
-                vec3 refrR = safeRefract(rd, nor, 1.0 / 1.43, reflDir);
+                vec3 refrR = safeRefract(rd, nor, 1.0 / mix(1.43, 1.37, uDarkMode), reflDir);
                 vec3 refrG = safeRefract(rd, nor, 1.0 / 1.50, reflDir);
-                vec3 refrB = safeRefract(rd, nor, 1.0 / 1.57, reflDir);
+                vec3 refrB = safeRefract(rd, nor, 1.0 / mix(1.57, 1.65, uDarkMode), reflDir);
                 vec3 refrCol = vec3(refrR.r, refrG.g, refrB.b);
+                refrCol += vec3(0.08, 0.12, 0.20) * uDarkMode * (1.0 - fresnel * 0.45);
 
                 vec3 reflCol = envMap(reflDir);
                 vec3 irid = 0.5 + 0.5 * cos(6.28318 * (fresnel * 0.75 + dot(nor, vec3(0.45, 0.72, 0.28)) * 0.35 + vec3(0.00, 0.33, 0.67)));
-                reflCol = mix(reflCol, reflCol * 0.58 + irid * 0.56, fresnel * 0.58);
+                reflCol = mix(reflCol, reflCol * 0.58 + irid * mix(0.56, 0.86, uDarkMode), fresnel * mix(0.58, 0.78, uDarkMode));
 
-                float spec1 = pow(max(dot(reflect(-keyDir, nor), viewDir), 0.0), 64.0);
-                float spec2 = pow(max(dot(reflect(-rimDir, nor), viewDir), 0.0), 40.0);
+                float spec1 = pow(max(dot(reflect(-keyDir, nor), viewDir), 0.0), mix(64.0, 88.0, uDarkMode));
+                float spec2 = pow(max(dot(reflect(-rimDir, nor), viewDir), 0.0), mix(40.0, 28.0, uDarkMode));
 
                 vec3 glassCol = mix(refrCol, reflCol, 0.16 + 0.72 * fresnel);
-                glassCol += vec3(1.0, 0.99, 0.98) * (spec1 * 0.95 + spec2 * 0.48);
-                glassCol += vec3(0.96, 0.99, 1.0) * pow(fresnel, 1.6) * 0.18;
+                glassCol += vec3(1.0, 0.99, 0.98) * (spec1 * mix(0.95, 1.25, uDarkMode) + spec2 * mix(0.48, 0.45, uDarkMode));
+                glassCol += mix(vec3(0.96, 0.99, 1.0), irid * 0.62 + vec3(0.48, 0.84, 1.0), uDarkMode) * pow(fresnel, 1.6) * mix(0.18, 0.36, uDarkMode);
 
-                float glassA = clamp(0.46 + 0.48 * fresnel + 0.45 * (spec1 + spec2), 0.0, 0.94) * uGlobalAlpha;
+                float glassA = clamp(mix(0.46, 0.64, uDarkMode) + mix(0.48, 0.36, uDarkMode) * fresnel + mix(0.45, 0.55, uDarkMode) * (spec1 + spec2), 0.0, mix(0.94, 0.98, uDarkMode)) * uGlobalAlpha;
                 fgSample = vec4(clamp(glassCol, 0.0, 1.0), glassA);
               } else {
                 vec3 baseCol;
@@ -3077,7 +3223,7 @@
                 float spec = pow(max(dot(reflect(-keyDir, nor), viewDir), 0.0), 22.0) * 0.22;
                 vec3 col = baseCol * (0.36 + 0.66 * diffKey + diffFill) * (0.48 + 0.52 * ao);
                 col += baseCol * floorBounce * 0.45 + vec3(0.98, 0.96, 0.92) * spec;
-                col += vec3(1.0) * fresnel * 0.08;
+                col += mix(vec3(1.0), vec3(0.95, 0.98, 1.0), uDarkMode) * fresnel * mix(0.08, 0.22, uDarkMode);
 
                 fgSample = vec4(clamp(col, 0.0, 1.0), 0.98 * uGlobalAlpha);
               }
@@ -3142,7 +3288,8 @@
             kick: gl.getUniformLocation(program, 'uSpinKick'),
             scroll: gl.getUniformLocation(program, 'uScroll'),
             aspect: gl.getUniformLocation(program, 'uAspect'),
-            alpha: gl.getUniformLocation(program, 'uGlobalAlpha')
+            alpha: gl.getUniformLocation(program, 'uGlobalAlpha'),
+            dark: gl.getUniformLocation(program, 'uDarkMode')
           };
 
           let w = 0;
@@ -3155,6 +3302,7 @@
           let mx = 0;
           let my = 0;
           let smoothScroll = 0;
+          let smoothDark = isDarkTheme ? 1.0 : 0.0;
           let kick = [0, 0, 0];
           let kickVel = [0, 0, 0];
           const startTime = performance.now();
@@ -3187,6 +3335,8 @@
 
             const heroFade = Math.max(0.58, 1.0 - Math.min(1.0, smoothScroll * 0.65) * 0.42);
             const aspect = w / Math.max(1, h);
+            const targetDark = isDarkTheme ? 1.0 : 0.0;
+            smoothDark += (targetDark - smoothDark) * (reducedMotion ? 1.0 : 0.14);
 
             gl.clearColor(0.0, 0.0, 0.0, 0.0);
             gl.clear(gl.COLOR_BUFFER_BIT);
@@ -3197,6 +3347,7 @@
             gl.uniform1f(uLoc.scroll, smoothScroll);
             gl.uniform1f(uLoc.aspect, aspect);
             gl.uniform1f(uLoc.alpha, heroFade);
+            gl.uniform1f(uLoc.dark, smoothDark);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
             if (!reducedMotion && !document.hidden) {
@@ -3213,6 +3364,9 @@
           }
 
           resizeCanvas();
+          onThemeToggleRedraw = () => {
+            if (reducedMotion) renderFrame(startTime);
+          };
           if (reducedMotion) {
             renderFrame(startTime);
             window.addEventListener('scroll', () => renderFrame(startTime), { passive: true });
@@ -3244,8 +3398,8 @@
             const clickY = (0.5 - (e.clientY / Math.max(1, h))) * 3.48;
 
             const centers = isMobile
-              ? [[mobX * 0.76, 1.18], [mobX * 0.92, -1.66], [-mobX * 0.72, -1.62]]
-              : [[2.24, 0.18], [-2.56, -0.94], [0.18, 1.18]];
+              ? [[mobX * 0.74, 1.18], [mobX * 0.92, -1.66], [-mobX * 0.72, -1.62]]
+              : [[2.26, 0.12], [-2.56, -0.94], [0.18, 1.18]];
 
             let bestIdx = 0;
             let bestDist = Infinity;
