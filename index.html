@@ -2848,7 +2848,7 @@
         });
       }
 
-      // 1. Interactive 3D Studio Background (WebGL 1.0 SDF Raymarched Refractive Glass & Polycubes)
+      // 1. Interactive 3D Studio Background (WebGL 1.0 SDF Raymarched Refractive Glass Trio)
       const canvas = document.getElementById('bg-3d');
       if (canvas) {
         const gl = canvas.getContext('webgl', {
@@ -2888,6 +2888,16 @@
             return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
           }
 
+          float sdOctahedron(vec3 p, float s) {
+            vec3 a = abs(p);
+            return (a.x + a.y + a.z - s) * 0.57735027;
+          }
+
+          float sdTorus(vec3 p, vec2 t) {
+            vec2 q = vec2(length(p.xz) - t.x, p.y);
+            return length(q) - t.y;
+          }
+
           float smin(float a, float b, float k) {
             float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
             return mix(b, a, h) - k * h * (1.0 - h);
@@ -2897,17 +2907,17 @@
             bool isMobile = uAspect < 0.85;
             float mobX = 1.74 * uAspect;
             if (idx == 1) {
-              sc = isMobile ? 0.48 : 0.82;
-              return isMobile ? vec2(mobX * 0.74, 1.18) : vec2(2.26, 0.12);
+              sc = isMobile ? 0.48 : 0.78;
+              return isMobile ? vec2(mobX * 0.76, 1.18) : vec2(2.32, 0.10);
             } else if (idx == 2) {
-              sc = isMobile ? 0.40 : 0.62;
-              return isMobile ? vec2(mobX * 0.92, -1.66) : vec2(-2.56, -0.94);
+              sc = isMobile ? 0.40 : 0.64;
+              return isMobile ? vec2(mobX * 0.88, -1.62) : vec2(-2.58, -0.94);
             }
-            sc = isMobile ? 0.42 : 0.66;
-            return isMobile ? vec2(-mobX * 0.72, -1.62) : vec2(0.18, 1.18);
+            sc = isMobile ? 0.44 : 0.68;
+            return isMobile ? vec2(-mobX * 0.70, -1.56) : vec2(0.18, 1.16);
           }
 
-          float sdCrystal(vec3 p, float sc) {
+          float sdGlassKnot(vec3 p, float sc) {
             vec3 q = p / sc;
             q.xz = rot(uTime * 0.26 + uMouse.x * 0.42 + uSpinKick.x + uScroll * 0.85) * q.xz;
             q.xy = rot(0.32 + sin(uTime * 0.34) * 0.14 - uMouse.y * 0.26) * q.xy;
@@ -2930,41 +2940,29 @@
             return d * sc;
           }
 
-          float sdTetrominoL(vec3 p, float sc, out vec3 localP) {
+          float sdGlassDiamond(vec3 p, float sc) {
             vec3 q = p / sc;
-            q.yz = rot(0.38 - uMouse.y * 0.20 + sin(uTime * 0.42) * 0.10) * q.yz;
-            q.xz = rot(-0.56 + uTime * 0.30 + uMouse.x * 0.36 + uSpinKick.y - uScroll * 0.65) * q.xz;
-            localP = q;
+            q.yz = rot(0.36 - uMouse.y * 0.22 + sin(uTime * 0.38) * 0.12) * q.yz;
+            q.xz = rot(uTime * 0.28 + uMouse.x * 0.36 + uSpinKick.y - uScroll * 0.65) * q.xz;
 
-            vec3 boxHalf = vec3(0.172);
-            float r = 0.048;
-            float stepSize = 0.452;
-
-            float c0 = sdRoundBox(q - vec3(-0.14, stepSize, 0.0), boxHalf, r);
-            float c1 = sdRoundBox(q - vec3(-0.14, 0.0, 0.0), boxHalf, r);
-            float c2 = sdRoundBox(q - vec3(-0.14, -stepSize, 0.0), boxHalf, r);
-            float c3 = sdRoundBox(q - vec3(-0.14 + stepSize, -stepSize, 0.0), boxHalf, r);
-
-            return min(min(c0, c1), min(c2, c3)) * sc;
+            vec3 qRot = q;
+            qRot.xz = rot(0.7854) * qRot.xz;
+            float oct = sdOctahedron(q, 0.84) - 0.05;
+            float cut = sdRoundBox(qRot, vec3(0.52, 0.64, 0.52), 0.08);
+            float faceted = max(oct, cut);
+            float lensCrown = length(q) - 0.58;
+            return mix(faceted, lensCrown, 0.22) * sc;
           }
 
-          float sdDomino(vec3 p, float sc, out vec3 localP) {
+          float sdGlassTorus(vec3 p, float sc) {
             vec3 q = p / sc;
-            q.yz = rot(0.46 + uMouse.y * 0.18 + cos(uTime * 0.38) * 0.10) * q.yz;
-            q.xz = rot(0.76 - uTime * 0.25 + uMouse.x * 0.32 + uSpinKick.z + uScroll * 0.55) * q.xz;
-            localP = q;
-
-            vec3 boxHalf = vec3(0.175);
-            float r = 0.050;
-            float sep = 0.232;
-
-            float c0 = sdRoundBox(q - vec3(-sep, 0.0, 0.0), boxHalf, r);
-            float c1 = sdRoundBox(q - vec3(sep, 0.0, 0.0), boxHalf, r);
-
-            return min(c0, c1) * sc;
+            q.yz = rot(0.62 + uMouse.y * 0.20 + cos(uTime * 0.36) * 0.14) * q.yz;
+            q.xy = rot(0.28) * q.xy;
+            q.xz = rot(-uTime * 0.24 + uMouse.x * 0.32 + uSpinKick.z + uScroll * 0.55) * q.xz;
+            return sdTorus(q, vec2(0.42, 0.165)) * sc;
           }
 
-          float map(vec3 p, out float hitId, out vec3 hitLocal, out float d1, out float d2, out float d3) {
+          float map(vec3 p, out float hitId, out float d1, out float d2, out float d3) {
             float sc1, sc2, sc3;
             vec2 c1xy = getObjCenterAndScale(1, sc1);
             vec2 c2xy = getObjCenterAndScale(2, sc2);
@@ -2987,37 +2985,31 @@
             );
 
             float b1 = length(p - c1) - 1.05 * sc1;
-            d1 = (b1 < 0.95) ? sdCrystal(p - c1, sc1) : b1;
+            d1 = (b1 < 0.95) ? sdGlassKnot(p - c1, sc1) : b1;
 
-            vec3 loc2 = vec3(0.0);
-            float b2 = length(p - c2) - 1.00 * sc2;
-            d2 = (b2 < 0.95) ? sdTetrominoL(p - c2, sc2, loc2) : b2;
+            float b2 = length(p - c2) - 0.95 * sc2;
+            d2 = (b2 < 0.95) ? sdGlassDiamond(p - c2, sc2) : b2;
 
-            vec3 loc3 = vec3(0.0);
             float b3 = length(p - c3) - 0.72 * sc3;
-            d3 = (b3 < 0.95) ? sdDomino(p - c3, sc3, loc3) : b3;
+            d3 = (b3 < 0.95) ? sdGlassTorus(p - c3, sc3) : b3;
 
             float d = d1;
             hitId = 1.0;
-            hitLocal = p - c1;
 
             if (d2 < d) {
               d = d2;
               hitId = 2.0;
-              hitLocal = loc2;
             }
             if (d3 < d) {
               d = d3;
               hitId = 3.0;
-              hitLocal = loc3;
             }
             return d;
           }
 
           float mapSimple(vec3 p) {
             float hid, d1, d2, d3;
-            vec3 hloc;
-            return map(p, hid, hloc, d1, d2, d3);
+            return map(p, hid, d1, d2, d3);
           }
 
           vec3 calcNormal(vec3 p) {
@@ -3029,18 +3021,6 @@
               k.yxy * mapSimple(p + k.yxy * h) +
               k.xxx * mapSimple(p + k.xxx * h)
             );
-          }
-
-          float calcAO(vec3 pos, vec3 nor) {
-            float occ = 0.0;
-            float sca = 1.0;
-            for (int i = 0; i < 4; i++) {
-              float h = 0.035 + 0.085 * float(i);
-              float d = mapSimple(pos + h * nor);
-              occ += (h - d) * sca;
-              sca *= 0.72;
-            }
-            return clamp(1.0 - 2.35 * occ, 0.25, 1.0);
           }
 
           vec3 envMapLight(vec3 d) {
@@ -3109,22 +3089,19 @@
 
             float t = 0.0;
             float hitId = 0.0;
-            vec3 hitLocal = vec3(0.0);
             float minD1 = 10.0;
             float minD2 = 10.0;
             float minD3 = 10.0;
             float closestD = 10.0;
             float closestT = 0.0;
             float closestId = 0.0;
-            vec3 closestLocal = vec3(0.0);
             bool hit = false;
 
             const int MAX_STEPS = 72;
             for (int i = 0; i < MAX_STEPS; i++) {
               vec3 p = ro + rd * t;
               float id, d1, d2, d3;
-              vec3 loc;
-              float d = map(p, id, loc, d1, d2, d3);
+              float d = map(p, id, d1, d2, d3);
               minD1 = min(minD1, d1);
               minD2 = min(minD2, d2);
               minD3 = min(minD3, d3);
@@ -3132,12 +3109,10 @@
                 closestD = d;
                 closestT = t;
                 closestId = id;
-                closestLocal = loc;
               }
               if (d < 0.0018) {
                 hit = true;
                 hitId = id;
-                hitLocal = loc;
                 break;
               }
               t += d;
@@ -3145,7 +3120,6 @@
             }
 
             vec3 keyDir = normalize(vec3(0.55 + uMouse.x * 0.22, 0.82 - uMouse.y * 0.16, 0.62));
-            vec3 fillDir = normalize(vec3(-0.72, -0.25, 0.48));
             vec3 rimDir = normalize(vec3(-0.35, 0.65, -0.65));
 
             // Smooth glow backdrop shared around misses & anti-aliased fringes
@@ -3154,8 +3128,8 @@
             float g3 = exp(-3.0 * max(0.0, minD3));
 
             vec3 cGlow1 = mix(vec3(0.76, 0.86, 0.94), vec3(0.34, 0.76, 1.00), uDarkMode);
-            vec3 cGlow2 = mix(vec3(0.92, 0.36, 0.20), vec3(0.98, 0.38, 0.22), uDarkMode);
-            vec3 cGlow3 = mix(vec3(0.32, 0.86, 0.73), vec3(0.26, 0.94, 0.80), uDarkMode);
+            vec3 cGlow2 = mix(vec3(0.92, 0.56, 0.48), vec3(0.96, 0.42, 0.30), uDarkMode);
+            vec3 cGlow3 = mix(vec3(0.56, 0.88, 0.84), vec3(0.30, 0.92, 0.84), uDarkMode);
 
             vec3 glowCol =
               cGlow1 * g1 * mix(0.14, 0.28, uDarkMode) +
@@ -3178,55 +3152,43 @@
             if (hit || aaCov > 0.01) {
               vec3 pos = hit ? (ro + rd * t) : (ro + rd * closestT);
               float effId = hit ? hitId : closestId;
-              vec3 effLocal = hit ? hitLocal : closestLocal;
               vec3 nor = calcNormal(pos);
               vec3 viewDir = -rd;
               float fresnel = pow(1.0 - clamp(dot(nor, viewDir), 0.0, 1.0), 2.8);
 
-              vec4 fgSample;
-              if (effId < 1.5) {
-                vec3 reflDir = reflect(rd, nor);
-                vec3 refrR = safeRefract(rd, nor, 1.0 / mix(1.43, 1.37, uDarkMode), reflDir);
-                vec3 refrG = safeRefract(rd, nor, 1.0 / 1.50, reflDir);
-                vec3 refrB = safeRefract(rd, nor, 1.0 / mix(1.57, 1.65, uDarkMode), reflDir);
-                vec3 refrCol = vec3(refrR.r, refrG.g, refrB.b);
-                refrCol += vec3(0.08, 0.12, 0.20) * uDarkMode * (1.0 - fresnel * 0.45);
-
-                vec3 reflCol = envMap(reflDir);
-                vec3 irid = 0.5 + 0.5 * cos(6.28318 * (fresnel * 0.75 + dot(nor, vec3(0.45, 0.72, 0.28)) * 0.35 + vec3(0.00, 0.33, 0.67)));
-                reflCol = mix(reflCol, reflCol * 0.58 + irid * mix(0.56, 0.86, uDarkMode), fresnel * mix(0.58, 0.78, uDarkMode));
-
-                float spec1 = pow(max(dot(reflect(-keyDir, nor), viewDir), 0.0), mix(64.0, 88.0, uDarkMode));
-                float spec2 = pow(max(dot(reflect(-rimDir, nor), viewDir), 0.0), mix(40.0, 28.0, uDarkMode));
-
-                vec3 glassCol = mix(refrCol, reflCol, 0.16 + 0.72 * fresnel);
-                glassCol += vec3(1.0, 0.99, 0.98) * (spec1 * mix(0.95, 1.25, uDarkMode) + spec2 * mix(0.48, 0.45, uDarkMode));
-                glassCol += mix(vec3(0.96, 0.99, 1.0), irid * 0.62 + vec3(0.48, 0.84, 1.0), uDarkMode) * pow(fresnel, 1.6) * mix(0.18, 0.36, uDarkMode);
-
-                float glassA = clamp(mix(0.46, 0.64, uDarkMode) + mix(0.48, 0.36, uDarkMode) * fresnel + mix(0.45, 0.55, uDarkMode) * (spec1 + spec2), 0.0, mix(0.94, 0.98, uDarkMode)) * uGlobalAlpha;
-                fgSample = vec4(clamp(glassCol, 0.0, 1.0), glassA);
-              } else {
-                vec3 baseCol;
-                if (effId < 2.5) {
-                  float grad = clamp((effLocal.y + 0.62) / 1.24, 0.0, 1.0);
-                  baseCol = mix(vec3(0.84, 0.24, 0.14), vec3(0.97, 0.49, 0.24), grad);
-                } else {
-                  float grad = clamp(effLocal.y * 0.95 + 0.52, 0.0, 1.0);
-                  baseCol = mix(vec3(0.24, 0.78, 0.64), vec3(0.50, 0.94, 0.81), grad);
-                }
-
-                float ao = calcAO(pos, nor);
-                float diffKey = clamp((dot(nor, keyDir) + 0.52) / 1.52, 0.0, 1.0);
-                float diffFill = max(dot(nor, fillDir), 0.0) * 0.28;
-                float floorBounce = clamp(-nor.y * 0.5 + 0.5, 0.0, 1.0) * 0.18;
-
-                float spec = pow(max(dot(reflect(-keyDir, nor), viewDir), 0.0), 22.0) * 0.22;
-                vec3 col = baseCol * (0.36 + 0.66 * diffKey + diffFill) * (0.48 + 0.52 * ao);
-                col += baseCol * floorBounce * 0.45 + vec3(0.98, 0.96, 0.92) * spec;
-                col += mix(vec3(1.0), vec3(0.95, 0.98, 1.0), uDarkMode) * fresnel * mix(0.08, 0.22, uDarkMode);
-
-                fgSample = vec4(clamp(col, 0.0, 1.0), 0.98 * uGlobalAlpha);
+              vec3 coreTint = vec3(0.08, 0.13, 0.22);
+              float iridPhase = 0.0;
+              if (effId > 1.5 && effId < 2.5) {
+                coreTint = vec3(0.18, 0.08, 0.10);
+                iridPhase = 0.26;
+              } else if (effId >= 2.5) {
+                coreTint = vec3(0.06, 0.16, 0.18);
+                iridPhase = 0.58;
               }
+
+              vec3 reflDir = reflect(rd, nor);
+              vec3 refrR = safeRefract(rd, nor, 1.0 / mix(1.43, 1.37, uDarkMode), reflDir);
+              vec3 refrG = safeRefract(rd, nor, 1.0 / 1.50, reflDir);
+              vec3 refrB = safeRefract(rd, nor, 1.0 / mix(1.57, 1.65, uDarkMode), reflDir);
+              vec3 refrCol = vec3(refrR.r, refrG.g, refrB.b);
+
+              vec3 backRefr = safeRefract(rd, -nor, 1.0 / 1.48, reflDir);
+              refrCol = mix(refrCol, backRefr, 0.16 * uDarkMode);
+              refrCol += coreTint * uDarkMode * (1.0 - fresnel * 0.45);
+
+              vec3 reflCol = envMap(reflDir);
+              vec3 irid = 0.5 + 0.5 * cos(6.28318 * (fresnel * 0.75 + dot(nor, vec3(0.45, 0.72, 0.28)) * 0.35 + dot(pos, vec3(0.18, 0.22, -0.14)) + vec3(0.00, 0.33, 0.67) + iridPhase));
+              reflCol = mix(reflCol, reflCol * 0.58 + irid * mix(0.56, 0.86, uDarkMode), fresnel * mix(0.58, 0.78, uDarkMode));
+
+              float spec1 = pow(max(dot(reflect(-keyDir, nor), viewDir), 0.0), mix(64.0, 88.0, uDarkMode));
+              float spec2 = pow(max(dot(reflect(-rimDir, nor), viewDir), 0.0), mix(40.0, 28.0, uDarkMode));
+
+              vec3 glassCol = mix(refrCol, reflCol, 0.16 + 0.72 * fresnel);
+              glassCol += vec3(1.0, 0.99, 0.98) * (spec1 * mix(0.95, 1.25, uDarkMode) + spec2 * mix(0.48, 0.45, uDarkMode));
+              glassCol += mix(vec3(0.96, 0.99, 1.0), irid * 0.62 + vec3(0.48, 0.84, 1.0), uDarkMode) * pow(fresnel, 1.6) * mix(0.18, 0.36, uDarkMode);
+
+              float glassA = clamp(mix(0.46, 0.64, uDarkMode) + mix(0.48, 0.36, uDarkMode) * fresnel + mix(0.45, 0.55, uDarkMode) * (spec1 + spec2), 0.0, mix(0.94, 0.98, uDarkMode)) * uGlobalAlpha;
+              vec4 fgSample = vec4(clamp(glassCol, 0.0, 1.0), glassA);
 
               float outA = mix(bgSample.a, fgSample.a, aaCov);
               vec3 outRgb = mix(bgSample.rgb, fgSample.rgb, aaCov);
@@ -3398,8 +3360,8 @@
             const clickY = (0.5 - (e.clientY / Math.max(1, h))) * 3.48;
 
             const centers = isMobile
-              ? [[mobX * 0.74, 1.18], [mobX * 0.92, -1.66], [-mobX * 0.72, -1.62]]
-              : [[2.26, 0.12], [-2.56, -0.94], [0.18, 1.18]];
+              ? [[mobX * 0.76, 1.18], [mobX * 0.88, -1.62], [-mobX * 0.70, -1.56]]
+              : [[2.32, 0.10], [-2.58, -0.94], [0.18, 1.16]];
 
             let bestIdx = 0;
             let bestDist = Infinity;
